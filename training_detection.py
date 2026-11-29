@@ -1,15 +1,17 @@
-import cv2
-import sys
 from pathlib import Path
-from ultralytics import solutions
+
+import cv2
 from tqdm import tqdm  # 用于显示进度条
+
+from ultralytics import solutions
+
 
 def main():
     # 1. 路径处理：自动获取脚本所在目录，防止相对路径错误
     script_dir = Path(__file__).parent.resolve()
     video_path = script_dir / "test2.mp4"
-    output_path = script_dir / "workouts_output.mp4" # 改为 .mp4 扩展名
-    
+    output_path = script_dir / "workouts_output.mp4"  # 改为 .mp4 扩展名
+
     # 检查输入文件是否存在
     if not video_path.exists():
         print(f"❌ 错误：找不到视频文件！\n路径：{video_path}")
@@ -17,9 +19,9 @@ def main():
         return
 
     print(f"🎬 正在加载视频：{video_path.name}")
-    
+
     cap = cv2.VideoCapture(str(video_path))
-    
+
     if not cap.isOpened():
         print("❌ 错误：无法打开视频文件。可能是文件损坏或编码不支持。")
         return
@@ -36,7 +38,7 @@ def main():
 
     # 3. 初始化视频写入器
     # 使用 'avc1' (H.264) 通常兼容性更好，如果失败可改回 'mp4v'
-    fourcc = cv2.VideoWriter_fourcc(*'mp4v') 
+    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
     video_writer = cv2.VideoWriter(str(output_path), fourcc, fps, (w, h))
 
     if not video_writer.isOpened():
@@ -54,7 +56,7 @@ def main():
         gym = solutions.AIGym(
             show=False,  # ⚡ 优化：关闭实时显示以加速处理
             kpts=[6, 8, 10],
-            model="yolo26n-pose.pt", 
+            model="yolo26n-pose.pt",
             line_width=2,
         )
         print("✅ 模型加载成功，开始处理...")
@@ -76,9 +78,9 @@ def main():
 
                 # 执行姿态估计
                 results = gym(im0)
-                
+
                 # 写入结果 (注意：results.plot_im 是处理后的图像)
-                if hasattr(results, 'plot_im') and results.plot_im is not None:
+                if hasattr(results, "plot_im") and results.plot_im is not None:
                     video_writer.write(results.plot_im)
                 else:
                     # 兼容旧版本或异常情况，如果 plot_im 为空，写原图或跳过
@@ -86,7 +88,7 @@ def main():
 
                 frame_count += 1
                 pbar.update(1)
-                
+
                 # 可选：按 'q' 键提前退出 (仅在 show=True 时有效，这里 show=False 所以注释掉)
                 # if cv2.waitKey(1) & 0xFF == ord('q'):
                 #     print("\n⚠️ 用户中断处理。")
@@ -103,6 +105,7 @@ def main():
         cv2.destroyAllWindows()
         print(f"\n🎉 处理完成！共处理 {frame_count} 帧。")
         print(f"📁 输出文件已保存至：{output_path}")
+
 
 if __name__ == "__main__":
     main()
