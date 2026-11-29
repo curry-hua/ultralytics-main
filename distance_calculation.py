@@ -1,9 +1,10 @@
 import cv2
+
 from ultralytics import solutions
 
 # 【修改点】将文件名 "test.mp4" 改为摄像头索引 0
 # 如果 0 不可用，尝试改为 1, 2 等
-cap = cv2.VideoCapture(0) 
+cap = cv2.VideoCapture(0)
 
 assert cap.isOpened(), "Error: Cannot open camera. Please check connection or index number."
 
@@ -20,7 +21,7 @@ video_writer = cv2.VideoWriter("distance_output_camera.avi", cv2.VideoWriter_fou
 # Initialize distance calculation object
 # 注意：确保你的环境中确实有 "yolo26n.pt" 这个文件，否则请改为你实际拥有的模型 (如 "yolo11n-pose.pt")
 distancecalculator = solutions.DistanceCalculation(
-    model="yolo26n.pt",  
+    model="yolo26n.pt",
     show=True,  # 这里设为 True 会弹出窗口实时显示，按 'q' 键可退出
 )
 
@@ -38,14 +39,14 @@ while cap.isOpened():
 
     # results 对象通常包含处理后的图像
     # 如果 show=True，Ultralytics 会自动显示窗口，但为了保存视频，我们仍需写入
-    if hasattr(results, 'plot_im'):
+    if hasattr(results, "plot_im"):
         video_writer.write(results.plot_im)
     else:
         # 兼容旧版本或不同返回结构，直接写 im0 (虽然没画框，但防止报错)
         video_writer.write(im0)
 
     # 检测按键 'q' 以提前退出循环 (配合 show=True 时的窗口)
-    if cv2.waitKey(1) & 0xFF == ord('q'):
+    if cv2.waitKey(1) & 0xFF == ord("q"):
         print("User pressed 'q', stopping...")
         break
 
