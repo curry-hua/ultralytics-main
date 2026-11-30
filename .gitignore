@@ -208,3 +208,6 @@ results.csv
 my_data/
 my_data.zip
 *.zip
+
+# 官方 CI 工作流（个人副本不需要，避免触发失败的 Actions）
+/.github/
